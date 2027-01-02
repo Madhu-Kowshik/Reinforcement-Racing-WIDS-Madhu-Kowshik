@@ -24,7 +24,3 @@
 5. The run used the supplied default training parameters; alpha, gamma and epsilon decay were not varied in a separate experiment.
 6. Results across different random seeds were not tested, so consistency across seeds cannot be concluded from this run.
 7. SARSA is on-policy because it updates using the next action selected by its current epsilon-greedy policy, whereas Q-Learning is off-policy because it uses the maximum next-state Q-value; SARSA can be useful when learning while accounting for exploratory behaviour, while Q-Learning directly targets a greedy policy.
-
-## Screenshot
-
-Add the learning-curve screenshot from your run here.
