@@ -90,7 +90,12 @@ def choose_action(q_table, state_index, epsilon):
     If multiple actions tie for the maximum, randomly choose among them.
     Return an integer action in {0, 1, 2, 3}.
     """
-    raise NotImplementedError("Implement epsilon-greedy action selection")
+    if np.random.random() < epsilon:
+        return int(np.random.randint(4))
+
+    values = q_table[state_index]
+    best_actions = np.flatnonzero(values == np.max(values))
+    return int(np.random.choice(best_actions))
 
 
 def train_sarsa(env, episodes=1200, alpha=0.15, gamma=0.95,
@@ -111,8 +116,35 @@ def train_sarsa(env, episodes=1200, alpha=0.15, gamma=0.95,
     """
     q_table = np.zeros((env.rows * env.cols, 4), dtype=float)
     episode_rewards = []
-    # TODO: implement the training loop described in the README.
-    raise NotImplementedError("Implement SARSA training")
+    for _ in range(episodes):
+        state = env.reset()
+        state_idx = env.state_index(state)
+        action = choose_action(q_table, state_idx, epsilon)
+        total_reward = 0.0
+        done = False
+
+        while not done:
+            next_state, reward, done = env.step(action)
+            next_idx = env.state_index(next_state)
+            total_reward += reward
+
+            if done:
+                target = reward
+                q_table[state_idx, action] += alpha * (
+                    target - q_table[state_idx, action]
+                )
+            else:
+                next_action = choose_action(q_table, next_idx, epsilon)
+                target = reward + gamma * q_table[next_idx, next_action]
+                q_table[state_idx, action] += alpha * (
+                    target - q_table[state_idx, action]
+                )
+                state_idx = next_idx
+                action = next_action
+
+        episode_rewards.append(total_reward)
+        epsilon = max(epsilon_min, epsilon * epsilon_decay)
+
     return q_table, episode_rewards
 
 
@@ -133,8 +165,31 @@ def train_q_learning(env, episodes=1200, alpha=0.15, gamma=0.95,
     """
     q_table = np.zeros((env.rows * env.cols, 4), dtype=float)
     episode_rewards = []
-    # TODO: implement the training loop described in the README.
-    raise NotImplementedError("Implement Q-Learning training")
+    for _ in range(episodes):
+        state = env.reset()
+        state_idx = env.state_index(state)
+        total_reward = 0.0
+        done = False
+
+        while not done:
+            action = choose_action(q_table, state_idx, epsilon)
+            next_state, reward, done = env.step(action)
+            next_idx = env.state_index(next_state)
+            total_reward += reward
+
+            if done:
+                target = reward
+            else:
+                target = reward + gamma * np.max(q_table[next_idx])
+
+            q_table[state_idx, action] += alpha * (
+                target - q_table[state_idx, action]
+            )
+            state_idx = next_idx
+
+        episode_rewards.append(total_reward)
+        epsilon = max(epsilon_min, epsilon * epsilon_decay)
+
     return q_table, episode_rewards
 
 
